@@ -137,7 +137,7 @@ window.createMeta=function(cfg){
   const $h2=ov.querySelector("h2"), $coin=ov.querySelector(".mt-coin"), $body=ov.querySelector(".mt-body"), $foot=ov.querySelector(".mt-foot");
   let view="", onPick=null, onClose=null;
   const api={
-    get coins(){ return S.coins; }, get max(){ return S.max; }, N,
+    get coins(){ return S.coins; }, get max(){ return Math.max(S.max,(window.AY?Math.min(N,Math.max(1,Math.round(AY("acikSeviye",1)))):1)); }, N,
     add(n){ S.coins=Math.max(0,S.coins+Math.round(n)); save(); },
     stars(l){ return S.stars[l]||0; },
     done(level,stars){ S.stars[level]=Math.max(S.stars[level]||0,stars||1); if(level>=S.max&&level<N) S.max=level+1; save(); },
@@ -159,7 +159,7 @@ window.createMeta=function(cfg){
         const h=document.createElement("div"); h.className="mt-grp"; h.textContent=(cfg.groupName?cfg.groupName(g):("Bölüm "+(g+1))); $body.appendChild(h);
         const grid=document.createElement("div"); grid.className="mt-grid"; $body.appendChild(grid);
         for(let i=g*per+1;i<=Math.min(N,(g+1)*per);i++){
-          const b=document.createElement("button"); b.className="mt-lv"; const open=i<=S.max, st=S.stars[i]||0;
+          const b=document.createElement("button"); b.className="mt-lv"; const open=i<=Math.max(S.max,(window.AY?Math.min(N,Math.max(1,Math.round(AY("acikSeviye",1)))):1)), st=S.stars[i]||0;
           if(!open) b.classList.add("mt-lock"); else if(st) b.classList.add("mt-ok"); if(i===cur) b.classList.add("mt-cur");
           b.innerHTML=(open?i:"🔒")+"<small>"+(st?"★".repeat(st):"")+"</small>";
           if(open) b.onclick=()=>{ const f=onPick; ov.classList.add("mt-hide"); view=""; onClose=null; if(f) f(i); };
@@ -338,7 +338,7 @@ let best=0; try{ best=+localStorage.getItem("sihirli.best")||0; }catch{} if(best
 let msgT=null; function say(t,ms=2200){ const m=$("#msg"); m.textContent=t; m.classList.add("show"); clearTimeout(msgT); msgT=setTimeout(()=>m.classList.remove("show"),ms); }
 function hud(){ const bs=ghosts.find(g=>g.boss); $("#score").textContent="✦ "+score+" · 🪙"+gold; $("#hearts").textContent="♥".repeat(Math.max(0,hearts))+"♡".repeat(Math.max(0,maxHearts-hearts)); $("#wave").textContent="Sv "+LEVEL+" · Dalga "+wave+"/"+totalWaves+(bs?" · 👹"+bs.hp:"");
   $("#manaFill").style.width=mana+"%"; const l=$("#manaLbl"); if(mana>=100){ l.textContent=mode==="touch"?"SÜPER BÜYÜ HAZIR · ekranda hızlıca sağa-sola sür":"SÜPER BÜYÜ HAZIR · elini sağa-sola salla"; l.classList.add("ready"); } else { l.textContent="MANA"; l.classList.remove("ready"); } }
-function startWave(){ toSpawn=Math.min(40,3+Math.floor(LEVEL/6)+wave+(wave>1?1:0)); bossFirst=(LEVEL%10===0&&wave===totalWaves); spawnT=1; sfx.wave(); say(bossFirst?"BOSS DALGASI!":"Dalga "+wave+"/"+totalWaves+"!",1500); hud(); }
+function startWave(){ toSpawn=Math.min(40,Math.max(1,Math.round((3+Math.floor(LEVEL/6)+wave+(wave>1?1:0))*(window.AY?Math.max(.5,Math.min(2,AY("dalgaZorlugu",1))):1)))); bossFirst=(LEVEL%10===0&&wave===totalWaves); spawnT=1; sfx.wave(); say(bossFirst?"BOSS DALGASI!":"Dalga "+wave+"/"+totalWaves+"!",1500); hud(); }
 function newGame(lv){ if(typeof lv==="number") LEVEL=Math.max(1,Math.min(META.N,lv)); applyUpgrades(); applyTheme(LEVEL);
   ghosts.forEach(g=>scene.remove(g.m)); ghosts.length=0; shots.forEach(s=>scene.remove(s.m)); shots.length=0;
   crates.forEach(c=>{ c.flying=false; c.m.position.copy(c.home); c.m.rotation.set(0,0,0); c.m.visible=true; });
@@ -397,8 +397,8 @@ function gestures(now,dt){
   if(dir&&dir!==lastDirX){ flips.push(now); lastDirX=dir; } flips=flips.filter(t=>now-t<1300);
   if(flips.length>=3&&mana>=100){ superSpell(); flips=[]; return; }
   // savurma
-  const TH=mode==="touch"?1.6:1.25;
-  if(sp>TH&&castCD<=0){ castCD=.3; cast(vx/sp,vy/sp,sp); hist.length=0; }
+  const TH=(mode==="touch"?1.6:1.25)/(window.AY?Math.max(.5,Math.min(2,AY("elHassasiyet",1))):1);   // yönetici: el hassasiyeti
+  if(sp>TH&&castCD<=0){ castCD=window.AY?Math.max(.1,Math.min(1.5,AY("buyuBekleme",.3))):.3; cast(vx/sp,vy/sp,sp); hist.length=0; }
 }
 function cast(dx,dy,sp){ window.__sihirli.casts++;
   const from=handWorld(new THREE.Vector3());
@@ -444,7 +444,7 @@ const META=createMeta({key:"sihirli",levels:100,title:"SEVİYELER",group:10,grou
    {id:"fire2",ad:"Mavi alev",ac:"Ateş topun mavi olur.",fiyat:60,max:1},
    {id:"fire3",ad:"Zümrüt alev",ac:"Ateş topun yeşil olur.",fiyat:90,max:1}]});
 META.onBuy=()=>applyUpgrades();
-function applyUpgrades(){ maxHearts=5+META.lv("heart"); HR=1.45+META.lv("fire")*.2; AIM=.22+META.lv("aim")*.04; MANAG=20*(1+.2*META.lv("mana"));
+function applyUpgrades(){ maxHearts=Math.max(1,Math.min(10,Math.round(window.AY?AY("kuleCani",5):5)))+META.lv("heart"); HR=1.45+META.lv("fire")*.2; AIM=.22+META.lv("aim")*.04; MANAG=20*(1+.2*META.lv("mana"));
   fireCol=META.has("fire3")?0x7dff7a:META.has("fire2")?0x6ad0ff:0xff8a2b; fireMat.color.set(META.has("fire3")?0xc8ffc0:META.has("fire2")?0xbfe8ff:0xffc07a); }
 
 /* ================== DÖNGÜ ================== */
@@ -463,7 +463,7 @@ function loop(){
   if(running&&!paused){
     castCD-=dt; if(vis) gestures(now,dt); else hist.length=0;
     // dalga ve doğma
-    if(toSpawn>0){ spawnT-=dt; if(spawnT<=0){ spawnGhost(bossFirst); bossFirst=false; toSpawn--; spawnT=Math.max(.6,1.9-LEVEL*.01-wave*.04)*rnd(.8,1.3); } }
+    if(toSpawn>0){ spawnT-=dt; if(spawnT<=0){ spawnGhost(bossFirst); bossFirst=false; toSpawn--; spawnT=Math.max(.6,1.9-LEVEL*.01-wave*.04)*rnd(.8,1.3)/(window.AY?Math.max(.5,Math.min(2,AY("dalgaZorlugu",1))):1); } }
     else if(ghosts.length===0){ waveBreak+=dt; if(waveBreak>1.4){ waveBreak=0; if(wave>=totalWaves) levelWin(); else { wave++; startWave(); } } }
     // ruhlar
     for(let i=ghosts.length-1;i>=0;i--){ const g=ghosts[i]; g.m.position.z+=g.speed*dt; g.m.position.x+=Math.sin(t*g.sway+g.phase)*dt*1.2*(g.zig||1)-g.m.position.x*.1*dt; g.m.position.y+=Math.cos(t*1.7+g.phase)*dt*.5;
@@ -497,7 +497,7 @@ loop();
 <!-- TEST SÜRÜMÜ (2026-11-30): ayrı veritabanı (test/), gerçek veriye dokunmaz -->
 <div id="testBandi" style="position:fixed;left:50%;top:calc(4px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147482000;pointer-events:none;background:#f59e0b;color:#1a1200;font:800 10px/1 system-ui,sans-serif;letter-spacing:.14em;padding:4px 10px;border-radius:999px;opacity:.92">TEST SÜRÜMÜ</div>
 <!-- Ortak bağlantı (Admin Paneli Adım 1): giriş ekranı, ortak hesap (Puan Tablosu/SAHA ile aynı), çevrim içi kaydı -->
-<script>window.BGc=function(){try{return(window.Baglanti&&Baglanti.carpan)?Baglanti.carpan("puan"):1}catch(e){return 1}};window.BGs=function(m,s){try{if(window.Baglanti&&Baglanti.skorEkle)Baglanti.skorEkle(m,{seviye:s})}catch(e){}};</script>
+<script>window.AY=function(k,d){try{var v=window.Baglanti&&Baglanti.ayar?Baglanti.ayar(k,d):d;if(typeof d==="number"){v=Number(v);return isFinite(v)?v:d}return v==null?d:v}catch(e){return d}};window.BGc=function(){try{return(window.Baglanti&&Baglanti.carpan)?Baglanti.carpan("puan"):1}catch(e){return 1}};window.BGs=function(m,s){try{if(window.Baglanti&&Baglanti.skorEkle)Baglanti.skorEkle(m,{seviye:s})}catch(e){}};</script>
 <script src="https://azataslan065-png.github.io/futbol-ligi/ortak/baglanti.js" charset="utf-8" data-uygulama="sihirli-el" data-ad="Sihirli El" data-logo="app-icon-192.png" data-renk="#7c3aed" data-surum="2026-11-30-A" defer></script>
 </body>
 </html>
