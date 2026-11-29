@@ -70,6 +70,7 @@ canvas{display:block}
   <button class="btn alt" id="touchBtn">👆 Parmakla oyna</button>
   <button class="btn alt" id="lvBtn">📋 Seviyeler (100)</button>
   <button class="btn alt" id="shopBtn">🛒 Mağaza</button>
+  <div style="display:flex;gap:8px;width:100%"><button class="btn alt" style="flex:1;min-width:0" onclick="window.Baglanti&&Baglanti.tabloAc()">🏆 Sıralama</button><button class="btn alt" style="flex:1;min-width:0" onclick="window.Baglanti&&Baglanti.geriBildirim()">💬 Görüş</button></div>
   <div id="status"></div>
   <p class="small" id="bestTxt"></p>
   <p class="small">Kamera görüntüsü sadece telefonunda işlenir, hiçbir yere gönderilmez.</p>
@@ -375,8 +376,8 @@ function gameOver(){ if(!running) return; running=false; if(score>best){ best=sc
   $("#overTitle").textContent="KULE DÜŞTÜ"; $("#overSub").textContent="SEVİYE "+LEVEL; $("#nextBtn").style.display="none";
   $("#overTxt").innerHTML="Ulaştığın dalga: <b>"+wave+"/"+totalWaves+"</b> · Skor: <b>"+score+"</b><br>Teselli altını: <b>🪙 "+cons+"</b> · Toplam: 🪙 "+META.coins+"<br><small>Mağazadan can ve büyü güçlendirmesi alabilirsin.</small>";
   $("#hud").classList.add("hidden"); $("#overScr").classList.remove("hidden"); }
-function levelWin(){ if(!running) return; running=false; const stars=lostHearts===0?3:(lostHearts<=Math.ceil(maxHearts/2)?2:1), bonus=15+LEVEL*2+(stars===3?10:0), gain=gold+bonus;
-  META.add(gain); META.done(LEVEL,stars); sfx.super(); selLevel=Math.min(META.N,LEVEL+1); refreshMenu();
+function levelWin(){ if(!running) return; running=false; const stars=lostHearts===0?3:(lostHearts<=Math.ceil(maxHearts/2)?2:1), bonus=15+LEVEL*2+(stars===3?10:0), gain=Math.round((gold+bonus)*BGc());
+  META.add(gain); META.done(LEVEL,stars); BGs(gain,LEVEL); sfx.super(); selLevel=Math.min(META.N,LEVEL+1); refreshMenu();
   $("#overTitle").textContent="SEVİYE TAMAM"; $("#overSub").textContent="SEVİYE "+LEVEL+" · "+THEMES[Math.floor((LEVEL-1)/10)%10].ad.toUpperCase();
   $("#nextBtn").style.display=LEVEL>=META.N?"none":"block";
   $("#overTxt").innerHTML="<span style='font-size:28px;letter-spacing:5px;color:#ffd36b'>"+"★".repeat(stars)+"☆".repeat(3-stars)+"</span><br>Skor: <b>"+score+"</b><br>Kazanılan: <b>🪙 "+gain+"</b> <small>(ruh "+gold+" + bonus "+bonus+")</small><br>Toplam altının: 🪙 "+META.coins;
@@ -496,6 +497,7 @@ loop();
 <!-- TEST SÜRÜMÜ (2026-11-30): ayrı veritabanı (test/), gerçek veriye dokunmaz -->
 <div id="testBandi" style="position:fixed;left:50%;top:calc(4px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147482000;pointer-events:none;background:#f59e0b;color:#1a1200;font:800 10px/1 system-ui,sans-serif;letter-spacing:.14em;padding:4px 10px;border-radius:999px;opacity:.92">TEST SÜRÜMÜ</div>
 <!-- Ortak bağlantı (Admin Paneli Adım 1): giriş ekranı, ortak hesap (Puan Tablosu/SAHA ile aynı), çevrim içi kaydı -->
+<script>window.BGc=function(){try{return(window.Baglanti&&Baglanti.carpan)?Baglanti.carpan("puan"):1}catch(e){return 1}};window.BGs=function(m,s){try{if(window.Baglanti&&Baglanti.skorEkle)Baglanti.skorEkle(m,{seviye:s})}catch(e){}};</script>
 <script src="https://azataslan065-png.github.io/futbol-ligi/ortak/baglanti.js" charset="utf-8" data-uygulama="sihirli-el" data-ad="Sihirli El" data-logo="app-icon-192.png" data-renk="#7c3aed" data-surum="2026-11-30-A" defer></script>
 </body>
 </html>
