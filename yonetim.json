@@ -1,0 +1,61 @@
+{
+  "surum": 1,
+  "uygulama": "sihirli-el",
+  "bolumler": [
+    {
+      "baslik": "Kontrol",
+      "alanlar": [
+        {
+          "anahtar": "elHassasiyet",
+          "ad": "El hassasiyeti",
+          "tur": "sayi",
+          "min": 0.5,
+          "max": 2,
+          "varsayilan": 1,
+          "aciklama": "1 normal. Büyüdükçe daha yavaş savurmak yeter."
+        },
+        {
+          "anahtar": "buyuBekleme",
+          "ad": "Büyü bekleme süresi (sn)",
+          "tur": "sayi",
+          "min": 0.1,
+          "max": 1.5,
+          "varsayilan": 0.3,
+          "aciklama": "İki büyü arasındaki en kısa süre."
+        }
+      ]
+    },
+    {
+      "baslik": "Oyun",
+      "alanlar": [
+        {
+          "anahtar": "kuleCani",
+          "ad": "Kule canı",
+          "tur": "sayi",
+          "min": 1,
+          "max": 10,
+          "varsayilan": 5,
+          "aciklama": "Mağazadan alınan canlar bunun üstüne eklenir."
+        },
+        {
+          "anahtar": "dalgaZorlugu",
+          "ad": "Dalga zorluğu",
+          "tur": "sayi",
+          "min": 0.5,
+          "max": 2,
+          "varsayilan": 1,
+          "aciklama": "Ruh sayısını ve geliş hızını değiştirir. 1 normal."
+        },
+        {
+          "anahtar": "acikSeviye",
+          "ad": "Herkese açık seviye",
+          "tur": "sayi",
+          "min": 1,
+          "max": 100,
+          "varsayilan": 1,
+          "aciklama": "Bu seviyeye kadar bütün seviyeler herkese açık olur (ör. etkinlikte 20)."
+        }
+      ]
+    }
+  ]
+}
